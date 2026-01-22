@@ -20,8 +20,24 @@ import { Badge } from '@/components/ui/badge';
 import { ArrowUpDown, Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { Attendee } from '@/lib/types';
+import { Skeleton } from './ui/skeleton';
 
 type SortKey = keyof Attendee;
+
+const FormattedDate = ({ date }: { date: Date | string }) => {
+  const [mounted, setMounted] = React.useState(false);
+
+  React.useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  if (!mounted) {
+    return <Skeleton className="h-4 w-[160px]" />;
+  }
+
+  return <>{new Date(date).toLocaleString()}</>;
+};
+
 
 export function AttendeesTable({ attendees }: { attendees: Attendee[] }) {
   const [searchQuery, setSearchQuery] = React.useState('');
@@ -137,7 +153,9 @@ export function AttendeesTable({ attendees }: { attendees: Attendee[] }) {
                       </div>
                     </TableCell>
                     <TableCell>{attendee.designation}</TableCell>
-                    <TableCell>{new Date(attendee.registeredAt).toLocaleString()}</TableCell>
+                    <TableCell>
+                      <FormattedDate date={attendee.registeredAt} />
+                    </TableCell>
                   </TableRow>
                 ))
               ) : (
