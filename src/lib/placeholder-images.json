@@ -1,3 +1,10 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "poster",
+      "description": "Meet & Link poster",
+      "imageUrl": "https://i.ibb.co/3sL9Q1N/meet-and-link-poster.jpg",
+      "imageHint": "event poster"
+    }
+  ]
 }
