@@ -1,8 +1,8 @@
 import { getAttendees } from '@/lib/data';
 import { AttendeesTable } from '@/components/attendees-table';
 import { RegistrationDialog } from '@/components/registration-dialog';
-import { Button } from '@/components/ui/button';
-import { QrCode, Users } from 'lucide-react';
+import { QrCodeDialog } from '@/components/qr-code-dialog';
+import { Users } from 'lucide-react';
 
 export default async function HomePage() {
   const attendees = await getAttendees();
@@ -30,10 +30,7 @@ export default async function HomePage() {
                 </div>
                 <div className="flex gap-2">
                     <RegistrationDialog />
-                    <Button variant="outline">
-                        <QrCode className="mr-2 h-4 w-4" />
-                        Scan QR Code
-                    </Button>
+                    <QrCodeDialog />
                 </div>
             </div>
             <AttendeesTable attendees={attendees} />
