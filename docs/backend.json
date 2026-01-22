@@ -16,7 +16,11 @@
         },
         "gender": {
           "type": "string",
-          "description": "The attendee's gender."
+          "description": "The attendee's gender.",
+          "enum": [
+            "Male",
+            "Female"
+          ]
         },
         "age": {
           "type": "number",

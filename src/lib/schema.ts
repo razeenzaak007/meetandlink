@@ -3,7 +3,7 @@ import { kuwaitAreas } from './data';
 
 export const attendeeSchema = z.object({
   name: z.string().min(3, { message: 'Name must be at least 3 characters long.' }),
-  gender: z.enum(['Male', 'Female', 'Other'], { required_error: 'Please select a gender.' }),
+  gender: z.enum(['Male', 'Female'], { required_error: 'Please select a gender.' }),
   age: z.coerce.number().min(1, { message: 'Age must be a positive number.' }).max(120, { message: 'Age seems unrealistic.'}).optional().or(z.literal('')),
   area: z.string({ required_error: 'Please select a valid area.' }).refine((value) => kuwaitAreas.includes(value), { message: 'Please select a valid area.' }),
   email: z.string().email({ message: 'Please enter a valid email address.' }),

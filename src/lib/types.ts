@@ -3,7 +3,7 @@ import type { Timestamp } from 'firebase/firestore';
 export type Attendee = {
   id: string;
   name: string;
-  gender: 'Male' | 'Female' | 'Other';
+  gender: 'Male' | 'Female';
   age: number;
   area: string;
   email: string;
