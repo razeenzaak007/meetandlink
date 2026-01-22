@@ -3,10 +3,12 @@
 import { AttendeesTable } from '@/components/attendees-table';
 import { RegistrationDialog } from '@/components/registration-dialog';
 import { QrCodeDialog } from '@/components/qr-code-dialog';
-import { Users } from 'lucide-react';
+import { Users, LogOut } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
-import { useCollection, useFirestore, useUser, useMemoFirebase } from '@/firebase';
+import { useCollection, useFirestore, useUser, useMemoFirebase, useAuth } from '@/firebase';
 import { collection, query, orderBy, Firestore } from 'firebase/firestore';
+import { signOut } from 'firebase/auth';
 import type { Attendee } from '@/lib/types';
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -16,22 +18,32 @@ import { Skeleton } from '@/components/ui/skeleton';
 export default function HomePage() {
   const firestore = useFirestore();
   const { user, isUserLoading } = useUser();
+  const auth = useAuth();
   const router = useRouter();
 
   useEffect(() => {
+    // Wait for auth to be determined
     if (!isUserLoading && (!user || user.isAnonymous)) {
       router.replace('/login');
     }
   }, [user, isUserLoading, router]);
 
   const attendeesQuery = useMemoFirebase(() => {
+    // Only build the query if the user is a logged-in organizer
     if (!firestore || !user || user.isAnonymous) return null;
     return query(collection(firestore as Firestore, 'attendees'), orderBy('registeredAt', 'desc'));
   }, [firestore, user]);
 
   const { data: attendees, isLoading: attendeesLoading } = useCollection<Attendee>(attendeesQuery);
   
-  const isLoading = isUserLoading || attendeesLoading;
+  const handleLogout = async () => {
+    if (auth) {
+      await signOut(auth);
+      router.push('/login');
+    }
+  };
+  
+  const isLoading = isUserLoading || (user && !user.isAnonymous && attendeesLoading);
 
   if (isUserLoading || !user || user.isAnonymous) {
     return (
@@ -68,7 +80,7 @@ export default function HomePage() {
 
   return (
     <div className="flex flex-col min-h-screen bg-background">
-      <header className="sticky top-0 z-10 flex items-center justify-center h-16 px-4 border-b bg-background/95 backdrop-blur-sm sm:px-6">
+      <header className="sticky top-0 z-10 flex items-center justify-between h-16 px-4 border-b bg-background/95 backdrop-blur-sm sm:px-6">
         <div className="flex items-center gap-3">
             <div className="p-2 rounded-full bg-primary/10 text-primary">
                 <Users className="w-6 h-6" />
@@ -77,6 +89,10 @@ export default function HomePage() {
                 Sahityotsav Kuwait
             </h1>
         </div>
+        <Button variant="outline" onClick={handleLogout}>
+            <LogOut className="mr-2 h-4 w-4" />
+            Logout
+        </Button>
       </header>
       <main className="flex-1 p-4 sm:p-6 md:p-8">
         <div className="max-w-7xl mx-auto">
