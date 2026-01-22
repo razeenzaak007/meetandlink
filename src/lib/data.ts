@@ -3,7 +3,7 @@ import type { Attendee } from '@/lib/types';
 export const kuwaitAreas = [
   "Abdali", "Abdullah Al-Mubarak", "Abdullah Al-Salem", "Abu Al Hasaniya", "Abu Fatira", "Abu Halifa",
   "Adailiya", "Adan", "Ahmadi", "Airport", "Andalus", "Aqila", "Ardiya", "Ashbiliya",
-  "Bayan", "Bneid Al-Qar", "Bayan", "Block 1", "Block 2", "Block 3", "Block 4", "Block 5", "Block 6", "Block 7", "Block 8", "Block 9", "Block 10", "Block 11", "Block 12", "Block 13",
+  "Bayan", "Bneid Al-Qar",
   "Daiya", "Dasma", "Dasman", "Dhajeej",
   "Egaila",
   "Fahaheel", "Faiha", "Farwaniya", "Fintas", "Funaitess",

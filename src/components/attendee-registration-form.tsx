@@ -78,8 +78,9 @@ export function AttendeeRegistrationForm({
       phone: '',
       designation: '',
     },
-    context: state.errors,
   });
+  
+  const { setError, reset } = form;
 
   React.useEffect(() => {
     if (state.success) {
@@ -87,18 +88,31 @@ export function AttendeeRegistrationForm({
         title: 'Registration Successful',
         description: state.message,
       });
-      form.reset();
+      reset();
       if (onSuccess) {
         onSuccess();
       }
-    } else if (state.message && !state.errors) {
-      toast({
-        variant: 'destructive',
-        title: 'Registration Failed',
-        description: state.message,
-      });
+    } else if (state.errors || state.message) {
+        if (state.errors) {
+            for (const [key, value] of Object.entries(state.errors)) {
+                if (value) {
+                    setError(key as keyof AttendeeFormValues, {
+                        type: 'server',
+                        message: value.join(', '),
+                    });
+                }
+            }
+        }
+        // Only show a toast for a general message if there are no field-specific errors
+        if (state.message && !state.errors) {
+            toast({
+                variant: 'destructive',
+                title: 'Registration Failed',
+                description: state.message,
+            });
+        }
     }
-  }, [state, form, toast, onSuccess]);
+  }, [state, reset, setError, toast, onSuccess]);
 
   return (
     <Form {...form}>
