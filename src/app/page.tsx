@@ -3,16 +3,18 @@
 import { AttendeesTable } from '@/components/attendees-table';
 import { RegistrationDialog } from '@/components/registration-dialog';
 import { QrCodeDialog } from '@/components/qr-code-dialog';
-import { Users, LogOut } from 'lucide-react';
+import { Users, LogOut, FileDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import * as XLSX from 'xlsx';
 
 import { useCollection, useFirestore, useUser, useMemoFirebase, useAuth } from '@/firebase';
-import { collection, query, orderBy, Firestore } from 'firebase/firestore';
+import { collection, query, orderBy, Firestore, Timestamp } from 'firebase/firestore';
 import { signOut } from 'firebase/auth';
 import type { Attendee } from '@/lib/types';
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useToast } from '@/hooks/use-toast';
 
 
 export default function HomePage() {
@@ -20,6 +22,7 @@ export default function HomePage() {
   const { user, isUserLoading } = useUser();
   const auth = useAuth();
   const router = useRouter();
+  const { toast } = useToast();
 
   useEffect(() => {
     // Wait for auth to be determined
@@ -43,6 +46,35 @@ export default function HomePage() {
     }
   };
   
+  const handleExport = () => {
+    if (!attendees || attendees.length === 0) {
+      toast({
+        variant: 'default',
+        title: 'No Data to Export',
+        description: 'There are no attendees to export.',
+      });
+      return;
+    }
+
+    const dataToExport = attendees.map(attendee => ({
+      'Name': attendee.name,
+      'Gender': attendee.gender,
+      'Age': attendee.age,
+      'Area': attendee.area,
+      'Email': attendee.email,
+      'Phone': attendee.phone,
+      'Designation': attendee.designation,
+      'Registered At': attendee.registeredAt instanceof Timestamp 
+        ? attendee.registeredAt.toDate().toLocaleString() 
+        : new Date(attendee.registeredAt).toLocaleString(),
+    }));
+
+    const worksheet = XLSX.utils.json_to_sheet(dataToExport);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, 'Attendees');
+    XLSX.writeFile(workbook, 'Sahityotsav_Attendees.xlsx');
+  };
+
   const isLoading = isUserLoading || (user && !user.isAnonymous && attendeesLoading);
 
   if (isUserLoading || !user || user.isAnonymous) {
@@ -103,9 +135,13 @@ export default function HomePage() {
                         A list of all registered participants.
                     </p>
                 </div>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                     <RegistrationDialog />
                     <QrCodeDialog />
+                    <Button variant="outline" onClick={handleExport} disabled={!attendees || attendees.length === 0}>
+                      <FileDown className="mr-2 h-4 w-4" />
+                      Export to Excel
+                    </Button>
                 </div>
             </div>
             {isLoading ? (
