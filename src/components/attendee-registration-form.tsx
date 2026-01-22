@@ -1,14 +1,17 @@
 'use client';
 
 import * as React from 'react';
-import { useFormState, useFormStatus } from 'react-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useToast } from "@/hooks/use-toast";
-import { registerAttendee } from '@/lib/actions';
-import { attendeeSchema, type AttendeeFormState } from '@/lib/schema';
+import { attendeeSchema } from '@/lib/schema';
 import { kuwaitAreas } from '@/lib/data';
+
+import { useFirestore } from '@/firebase';
+import { collection, addDoc, serverTimestamp, Firestore } from 'firebase/firestore';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -28,29 +31,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 
-const initialState: AttendeeFormState = {
-  message: '',
-  errors: {},
-  success: false
-};
-
 type AttendeeFormValues = z.infer<typeof attendeeSchema>;
-
-function SubmitButton({
-    submittingText,
-    text,
-  }: {
-    submittingText: string;
-    text: string;
-  }) {
-    const { pending } = useFormStatus();
-  
-    return (
-      <Button type="submit" disabled={pending}>
-        {pending ? submittingText : text}
-      </Button>
-    );
-  }
 
 export function AttendeeRegistrationForm({
     onSuccess,
@@ -65,8 +46,10 @@ export function AttendeeRegistrationForm({
     submitButtonText?: string;
     submittingButtonText?: string;
 }) {
-  const [state, formAction] = useFormState(registerAttendee, initialState);
   const { toast } = useToast();
+  const firestore = useFirestore();
+  const [isSubmitting, setIsSubmitting] = React.useState(false);
+
   const form = useForm<AttendeeFormValues>({
     resolver: zodResolver(attendeeSchema),
     defaultValues: {
@@ -79,44 +62,57 @@ export function AttendeeRegistrationForm({
       designation: '',
     },
   });
-  
-  const { setError, reset } = form;
 
-  React.useEffect(() => {
-    if (state.success) {
+  async function onSubmit(data: AttendeeFormValues) {
+    if (!firestore) {
+      toast({
+        variant: 'destructive',
+        title: 'Registration Failed',
+        description: 'Database not available. Please try again later.',
+      });
+      return;
+    }
+    
+    setIsSubmitting(true);
+    
+    try {
+      const collectionRef = collection(firestore as Firestore, 'attendees');
+      await addDoc(collectionRef, {
+        ...data,
+        registeredAt: serverTimestamp(),
+      }).catch((serverError) => {
+        const permissionError = new FirestorePermissionError({
+          path: collectionRef.path,
+          operation: 'create',
+          requestResourceData: data,
+        });
+        errorEmitter.emit('permission-error', permissionError);
+        throw serverError;
+      });
+
       toast({
         title: 'Registration Successful',
-        description: state.message,
+        description: `Successfully registered ${data.name}.`,
       });
-      reset();
+      form.reset();
       if (onSuccess) {
         onSuccess();
       }
-    } else if (state.errors || state.message) {
-        if (state.errors) {
-            for (const [key, value] of Object.entries(state.errors)) {
-                if (value) {
-                    setError(key as keyof AttendeeFormValues, {
-                        type: 'server',
-                        message: value.join(', '),
-                    });
-                }
-            }
-        }
-        // Only show a toast for a general message if there are no field-specific errors
-        if (state.message && !state.errors) {
-            toast({
-                variant: 'destructive',
-                title: 'Registration Failed',
-                description: state.message,
-            });
-        }
+    } catch (error) {
+      console.error('Failed to register attendee:', error);
+      toast({
+        variant: 'destructive',
+        title: 'Registration Failed',
+        description: 'An unexpected error occurred. Please try again.',
+      });
+    } finally {
+        setIsSubmitting(false);
     }
-  }, [state, reset, setError, toast, onSuccess]);
+  }
 
   return (
     <Form {...form}>
-      <form action={formAction} className="space-y-6">
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <FormField
             control={form.control}
@@ -173,7 +169,7 @@ export function AttendeeRegistrationForm({
                 <FormItem>
                 <FormLabel>Age</FormLabel>
                 <FormControl>
-                    <Input type="number" placeholder="Enter age" {...field} value={field.value ?? ''} />
+                    <Input type="number" placeholder="Enter age" {...field} onChange={e => field.onChange(e.target.valueAsNumber)} value={field.value ?? ''} />
                 </FormControl>
                 <FormMessage />
                 </FormItem>
@@ -230,9 +226,11 @@ export function AttendeeRegistrationForm({
         </div>
         <div className="flex justify-end gap-2">
             {showCancelButton && onCancel && (
-                <Button type="button" variant="outline" onClick={onCancel}>Cancel</Button>
+                <Button type="button" variant="outline" onClick={onCancel} disabled={isSubmitting}>Cancel</Button>
             )}
-            <SubmitButton text={submitButtonText} submittingText={submittingButtonText} />
+            <Button type="submit" disabled={isSubmitting}>
+              {isSubmitting ? submittingButtonText : submitButtonText}
+            </Button>
         </div>
       </form>
     </Form>

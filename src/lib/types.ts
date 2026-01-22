@@ -1,3 +1,5 @@
+import type { Timestamp } from 'firebase/firestore';
+
 export type Attendee = {
   id: string;
   name: string;
@@ -7,5 +9,5 @@ export type Attendee = {
   email: string;
   phone: string;
   designation: string;
-  registeredAt: Date;
+  registeredAt: Date | Timestamp;
 };

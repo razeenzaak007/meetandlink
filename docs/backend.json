@@ -1,0 +1,56 @@
+{
+  "entities": {
+    "attendee": {
+      "title": "Attendee",
+      "description": "An event attendee",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "gender": {
+          "type": "string"
+        },
+        "age": {
+          "type": "number"
+        },
+        "area": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        },
+        "phone": {
+          "type": "string"
+        },
+        "designation": {
+          "type": "string"
+        },
+        "registeredAt": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "name",
+        "gender",
+        "age",
+        "area",
+        "email",
+        "phone",
+        "designation",
+        "registeredAt"
+      ]
+    }
+  },
+  "auth": {
+    "providers": []
+  },
+  "firestore": {
+    "/attendees/{attendeeId}": {
+      "schema": {
+        "$ref": "#/backend/entities/attendee"
+      },
+      "description": "A collection of event attendees."
+    }
+  }
+}

@@ -1,11 +1,26 @@
-import { getAttendees } from '@/lib/data';
+'use client';
+
 import { AttendeesTable } from '@/components/attendees-table';
 import { RegistrationDialog } from '@/components/registration-dialog';
 import { QrCodeDialog } from '@/components/qr-code-dialog';
 import { Users } from 'lucide-react';
 
-export default async function HomePage() {
-  const attendees = await getAttendees();
+import { useCollection, useFirestore } from '@/firebase';
+import { collection, query, orderBy, Firestore } from 'firebase/firestore';
+import type { Attendee } from '@/lib/types';
+import { useMemo } from 'react';
+import { Skeleton } from '@/components/ui/skeleton';
+
+
+export default function HomePage() {
+  const firestore = useFirestore();
+
+  const attendeesQuery = useMemo(() => {
+    if (!firestore) return null;
+    return query(collection(firestore as Firestore, 'attendees'), orderBy('registeredAt', 'desc'));
+  }, [firestore]);
+
+  const { data: attendees, loading } = useCollection<Attendee>(attendeesQuery);
 
   return (
     <div className="flex flex-col min-h-screen bg-background">
@@ -33,7 +48,11 @@ export default async function HomePage() {
                     <QrCodeDialog />
                 </div>
             </div>
-            <AttendeesTable attendees={attendees} />
+            {loading ? (
+              <div className="border rounded-lg"><Skeleton className="h-96 w-full" /></div>
+            ) : (
+              <AttendeesTable attendees={attendees || []} />
+            )}
         </div>
       </main>
     </div>

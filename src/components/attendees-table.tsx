@@ -21,10 +21,11 @@ import { ArrowUpDown, Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { Attendee } from '@/lib/types';
 import { Skeleton } from './ui/skeleton';
+import { Timestamp } from 'firebase/firestore';
 
 type SortKey = keyof Attendee;
 
-const FormattedDate = ({ date }: { date: Date | string }) => {
+const FormattedDate = ({ date }: { date: Date | string | Timestamp }) => {
   const [mounted, setMounted] = React.useState(false);
 
   React.useEffect(() => {
@@ -35,7 +36,9 @@ const FormattedDate = ({ date }: { date: Date | string }) => {
     return <Skeleton className="h-4 w-[160px]" />;
   }
 
-  return <>{new Date(date).toLocaleString()}</>;
+  const dateObj = date instanceof Timestamp ? date.toDate() : new Date(date);
+
+  return <>{dateObj.toLocaleString()}</>;
 };
 
 
@@ -76,6 +79,14 @@ export function AttendeesTable({ attendees }: { attendees: Attendee[] }) {
       sortableItems.sort((a, b) => {
         const aValue = a[sortConfig.key];
         const bValue = b[sortConfig.key];
+        
+        // Handle Timestamp objects for sorting
+        const aTime = aValue instanceof Timestamp ? aValue.toMillis() : new Date(aValue as any).getTime();
+        const bTime = bValue instanceof Timestamp ? bValue.toMillis() : new Date(bValue as any).getTime();
+
+        if (sortConfig.key === 'registeredAt') {
+          return sortConfig.direction === 'ascending' ? aTime - bTime : bTime - aTime;
+        }
 
         if (aValue < bValue) {
           return sortConfig.direction === 'ascending' ? -1 : 1;
