@@ -1,0 +1,68 @@
+/**
+ * This ruleset is designed for the Kuwait Event Check-in application.
+ *
+ * Core Philosophy:
+ * The security model assumes that event organizers or staff are the primary users
+ * of the application. Therefore, it grants read access (viewing and listing attendees)
+ * to any authenticated user, including those signed in anonymously (e.g., at a kiosk).
+ * Write operations (creating, updating, deleting attendees) are currently disabled
+ * as a security precaution because the data model lacks a clear ownership field
+ * to authorize such actions.
+ *
+ * Data Structure:
+ * The data is organized in a single top-level collection, `/attendees`, which is
+ * optimal for querying and displaying a list of all event participants.
+ *
+ * Key Security Decisions:
+ * - Read Access: Any authenticated user (`request.auth != null`) can read attendee
+ *   data. This is suitable for internal event staff but prevents public, unauthenticated access.
+ * - Write Access: All write operations are disabled by default (`if false;`). This is a
+ *   critical security measure. To enable writes, the `Attendee` data entity must be
+ *   updated to include an ownership or creator field (e.g., `organizerId`).
+ *
+ * Denormalization for Authorization:
+ * This ruleset does not currently require denormalization as there are no complex
+ * relationships. If roles (e.g., 'admin', 'staff') were introduced, we would
+ * denormalize that role information into a user's custom claims or a dedicated user
+ * profile document to make authorization checks efficient.
+ *
+ * Structural Segregation:
+ * The current structure uses a single collection, which is appropriate as there is
+ * no distinction between public and private attendee data within the application's context.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper Functions
+    
+    /**
+     * Checks if a user is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * @description
+     *   Manages attendee records for an event. Allows authenticated users (e.g., event staff)
+     *   to view the list of attendees. Write access is currently disabled pending schema updates.
+     * @path /attendees/{attendeeId}
+     * @allow (get) An authenticated event organizer can read an individual attendee's record.
+     * @deny (create) An authenticated user cannot create a new attendee record because the system cannot verify authorization without an ownership field.
+     * @principle Restricts reads to authenticated users and safely disables writes until a proper authorization mechanism (like an `organizerId` field) is added to the data model.
+     */
+    match /attendees/{attendeeId} {
+      // Authenticated users (staff) can view attendee lists and individual records.
+      allow get: if isSignedIn();
+      allow list: if isSignedIn();
+      
+      // CRITICAL: Cannot implement secure write rules. The 'Attendee' entity is missing an 'organizerId' or 'creatorId' field.
+      // To enable writes, add a field to the Attendee document that links it to the creating user, then update the rules below.
+      // Example create rule: allow create: if isSignedIn() && request.resource.data.organizerId == request.auth.uid;
+      allow create: if false; // TODO: Add owner validation once the schema is updated with an ownership field.
+      allow update: if false; // TODO: Add owner validation once the schema is updated with an ownership field.
+      allow delete: if false; // TODO: Add owner validation once the schema is updated with an ownership field.
+    }
+  }
+}

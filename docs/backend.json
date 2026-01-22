@@ -1,56 +1,88 @@
 {
   "entities": {
-    "attendee": {
+    "Attendee": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Attendee",
-      "description": "An event attendee",
       "type": "object",
+      "description": "Represents an attendee at an event.",
       "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Attendee entity."
+        },
         "name": {
-          "type": "string"
+          "type": "string",
+          "description": "The attendee's full name."
         },
         "gender": {
-          "type": "string"
+          "type": "string",
+          "description": "The attendee's gender."
         },
         "age": {
-          "type": "number"
+          "type": "number",
+          "description": "The attendee's age."
         },
-        "area": {
-          "type": "string"
+        "areaInKuwait": {
+          "type": "string",
+          "description": "The area in Kuwait where the attendee resides."
         },
         "email": {
-          "type": "string"
+          "type": "string",
+          "description": "The attendee's email address.",
+          "format": "email"
         },
-        "phone": {
-          "type": "string"
+        "phoneNumber": {
+          "type": "string",
+          "description": "The attendee's phone number."
         },
         "designation": {
-          "type": "string"
+          "type": "string",
+          "description": "The attendee's job title or designation."
         },
-        "registeredAt": {
-          "type": "object"
+        "registrationDateTime": {
+          "type": "string",
+          "description": "The date and time the attendee registered.",
+          "format": "date-time"
         }
       },
       "required": [
+        "id",
         "name",
         "gender",
         "age",
-        "area",
+        "areaInKuwait",
         "email",
-        "phone",
+        "phoneNumber",
         "designation",
-        "registeredAt"
+        "registrationDateTime"
       ]
     }
   },
   "auth": {
-    "providers": []
+    "providers": [
+      "password",
+      "anonymous"
+    ]
   },
   "firestore": {
-    "/attendees/{attendeeId}": {
-      "schema": {
-        "$ref": "#/backend/entities/attendee"
-      },
-      "description": "A collection of event attendees."
-    }
+    "structure": [
+      {
+        "path": "/attendees/{attendeeId}",
+        "definition": {
+          "entityName": "Attendee",
+          "schema": {
+            "$ref": "#/backend/entities/Attendee"
+          },
+          "description": "Stores attendee data.  The 'attendeeId' is the unique identifier for each attendee.",
+          "params": [
+            {
+              "name": "attendeeId",
+              "description": "Unique identifier for the attendee."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "Given the requirement for a Kuwait Event Check-in application with features like QR code scanning, registration form data submission to Firestore, and an attendee list view with sorting and searching, the proposed Firestore structure prioritizes simplicity and security. The structure leverages Structural Segregation and Path-Based Ownership to streamline security rules and enhance data integrity. All attendee data is stored in a single collection to facilitate easy listing and querying. The absence of user-specific private data allows for a flat collection structure.\n\nAuthorization Independence is achieved implicitly in this design since there are no complex relationships between entities. If in future, more entities are introduced that require relationship-based access control, denormalization of authorization data into subcollections would be required."
   }
 }
