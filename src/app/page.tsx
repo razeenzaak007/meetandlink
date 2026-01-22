@@ -5,17 +5,26 @@ import { RegistrationDialog } from '@/components/registration-dialog';
 import { QrCodeDialog } from '@/components/qr-code-dialog';
 import { Users } from 'lucide-react';
 
-import { useCollection, useFirestore } from '@/firebase';
+import { useCollection, useFirestore, useAuth, useUser, useMemoFirebase } from '@/firebase';
 import { collection, query, orderBy, Firestore } from 'firebase/firestore';
 import type { Attendee } from '@/lib/types';
-import { useMemo } from 'react';
+import { useEffect } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
+import { signInAnonymously } from 'firebase/auth';
 
 
 export default function HomePage() {
   const firestore = useFirestore();
+  const auth = useAuth();
+  const { user, isUserLoading } = useUser();
 
-  const attendeesQuery = useMemo(() => {
+  useEffect(() => {
+    if (auth && !user && !isUserLoading) {
+      signInAnonymously(auth);
+    }
+  }, [auth, user, isUserLoading]);
+
+  const attendeesQuery = useMemoFirebase(() => {
     if (!firestore) return null;
     return query(collection(firestore as Firestore, 'attendees'), orderBy('registeredAt', 'desc'));
   }, [firestore]);
@@ -48,7 +57,7 @@ export default function HomePage() {
                     <QrCodeDialog />
                 </div>
             </div>
-            {loading ? (
+            {loading || isUserLoading ? (
               <div className="border rounded-lg"><Skeleton className="h-96 w-full" /></div>
             ) : (
               <AttendeesTable attendees={attendees || []} />

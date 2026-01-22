@@ -8,7 +8,7 @@ import { useToast } from "@/hooks/use-toast";
 import { attendeeSchema } from '@/lib/schema';
 import { kuwaitAreas } from '@/lib/data';
 
-import { useFirestore } from '@/firebase';
+import { useFirestore, useUser } from '@/firebase';
 import { collection, addDoc, serverTimestamp, Firestore } from 'firebase/firestore';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
@@ -48,6 +48,7 @@ export function AttendeeRegistrationForm({
 }) {
   const { toast } = useToast();
   const firestore = useFirestore();
+  const { user } = useUser();
   const [isSubmitting, setIsSubmitting] = React.useState(false);
 
   const form = useForm<AttendeeFormValues>({
@@ -72,6 +73,14 @@ export function AttendeeRegistrationForm({
       });
       return;
     }
+    if (!user) {
+      toast({
+        variant: 'destructive',
+        title: 'Authentication Error',
+        description: 'You must be signed in to register. Please wait a moment and try again.',
+      });
+      return;
+    }
     
     setIsSubmitting(true);
     
@@ -79,14 +88,16 @@ export function AttendeeRegistrationForm({
       const collectionRef = collection(firestore as Firestore, 'attendees');
       await addDoc(collectionRef, {
         ...data,
+        userId: user.uid,
         registeredAt: serverTimestamp(),
       }).catch((serverError) => {
         const permissionError = new FirestorePermissionError({
           path: collectionRef.path,
           operation: 'create',
-          requestResourceData: data,
+          requestResourceData: { ...data, userId: user.uid },
         });
         errorEmitter.emit('permission-error', permissionError);
+        // Re-throw the original error to be caught by the outer try-catch
         throw serverError;
       });
 
@@ -100,11 +111,15 @@ export function AttendeeRegistrationForm({
       }
     } catch (error) {
       console.error('Failed to register attendee:', error);
-      toast({
-        variant: 'destructive',
-        title: 'Registration Failed',
-        description: 'An unexpected error occurred. Please try again.',
-      });
+      // The toast for permission errors is now handled by the FirebaseErrorListener,
+      // but we can keep a generic one for other types of errors.
+      if (!(error instanceof FirestorePermissionError)) {
+        toast({
+            variant: 'destructive',
+            title: 'Registration Failed',
+            description: 'An unexpected error occurred. Please try again.',
+        });
+      }
     } finally {
         setIsSubmitting(false);
     }
@@ -169,7 +184,7 @@ export function AttendeeRegistrationForm({
                 <FormItem>
                 <FormLabel>Age</FormLabel>
                 <FormControl>
-                    <Input type="number" placeholder="Enter age" {...field} onChange={e => field.onChange(e.target.valueAsNumber)} value={field.value ?? ''} />
+                    <Input type="number" placeholder="Enter age" {...field} onChange={e => field.onChange(e.target.value === '' ? undefined : e.target.valueAsNumber)} value={field.value ?? ''} />
                 </FormControl>
                 <FormMessage />
                 </FormItem>
@@ -228,7 +243,7 @@ export function AttendeeRegistrationForm({
             {showCancelButton && onCancel && (
                 <Button type="button" variant="outline" onClick={onCancel} disabled={isSubmitting}>Cancel</Button>
             )}
-            <Button type="submit" disabled={isSubmitting}>
+            <Button type="submit" disabled={isSubmitting || !user}>
               {isSubmitting ? submittingButtonText : submitButtonText}
             </Button>
         </div>

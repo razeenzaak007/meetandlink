@@ -43,6 +43,10 @@
           "type": "string",
           "description": "The date and time the attendee registered.",
           "format": "date-time"
+        },
+        "userId": {
+            "type": "string",
+            "description": "The ID of the user who registered the attendee."
         }
       },
       "required": [
@@ -54,7 +58,8 @@
         "email",
         "phoneNumber",
         "designation",
-        "registrationDateTime"
+        "registrationDateTime",
+        "userId"
       ]
     }
   },

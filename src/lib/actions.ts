@@ -1,16 +1,29 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { attendeeSchema, type AttendeeFormState } from '@/lib/schema';
+import { z } from 'zod';
+import { attendeeSchema } from '@/lib/schema';
+
+export type AttendeeFormState = {
+  message?: string;
+  errors?: {
+    name?: string[];
+    gender?: string[];
+    age?: string[];
+    area?: string[];
+    email?: string[];
+    phone?: string[];
+    designation?: string[];
+    userId?: string[];
+  };
+  success?: boolean;
+};
+
 
 export async function registerAttendee(
   prevState: AttendeeFormState,
   formData: FormData
 ): Promise<AttendeeFormState> {
-  // This server action is no longer responsible for writing to the database.
-  // The client-side form now handles Firestore submission directly.
-  // We keep this structure to avoid breaking the form state management for now,
-  // but the core logic has been moved.
   const validatedFields = attendeeSchema.safeParse({
     name: formData.get('name'),
     gender: formData.get('gender'),

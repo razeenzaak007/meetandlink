@@ -10,4 +10,5 @@ export type Attendee = {
   phone: string;
   designation: string;
   registeredAt: Date | Timestamp;
+  userId: string;
 };
