@@ -3,9 +3,20 @@
 import * as React from 'react';
 import { AttendeeRegistrationForm } from '@/components/attendee-registration-form';
 import { Users } from 'lucide-react';
+import { useAuth, useUser } from '@/firebase';
+import { signInAnonymously } from 'firebase/auth';
 
 export default function RegisterPage() {
   const [isSuccess, setIsSuccess] = React.useState(false);
+  const auth = useAuth();
+  const { user, isUserLoading } = useUser();
+
+  React.useEffect(() => {
+    if (auth && !user && !isUserLoading) {
+      signInAnonymously(auth);
+    }
+  }, [auth, user, isUserLoading]);
+
 
   const handleSuccess = () => {
     setIsSuccess(true);
