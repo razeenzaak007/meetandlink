@@ -7,20 +7,57 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
-import { QrCode } from 'lucide-react';
+import { Printer, QrCode } from 'lucide-react';
 
 export function QrCodeDialog() {
   const [registrationUrl, setRegistrationUrl] = React.useState('');
+  const qrCodeRef = React.useRef<HTMLDivElement>(null);
 
   React.useEffect(() => {
     if (typeof window !== 'undefined') {
       setRegistrationUrl(window.location.origin + '/register');
     }
   }, []);
+
+  const handlePrint = () => {
+    const qrCodeElement = qrCodeRef.current;
+    if (qrCodeElement) {
+      const canvas = qrCodeElement.querySelector('canvas');
+      if (canvas) {
+        const dataUrl = canvas.toDataURL('image/png');
+        const printWindow = window.open('', '_blank');
+        if (printWindow) {
+          printWindow.document.write(`
+            <html>
+              <head>
+                <title>Print QR Code</title>
+                <style>
+                  body { margin: 0; display: flex; justify-content: center; align-items: center; height: 100vh; }
+                  img { max-width: 90vmin; max-height: 90vmin; }
+                </style>
+              </head>
+              <body>
+                <img src="${dataUrl}" />
+                <script>
+                  window.onload = () => {
+                    window.print();
+                    window.close();
+                  };
+                </script>
+              </body>
+            </html>
+          `);
+          printWindow.document.close();
+        }
+      }
+    }
+  };
+
 
   return (
     <Dialog>
@@ -37,7 +74,7 @@ export function QrCodeDialog() {
             Scan this QR code with your phone to open the registration form.
           </DialogDescription>
         </DialogHeader>
-        <div className="flex items-center justify-center p-4 bg-white rounded-lg">
+        <div ref={qrCodeRef} className="flex items-center justify-center p-4 bg-white rounded-lg">
           {registrationUrl ? (
             <QRCodeCanvas
               value={registrationUrl}
@@ -48,6 +85,12 @@ export function QrCodeDialog() {
             <div className="w-64 h-64 bg-gray-200 animate-pulse rounded-md" />
           )}
         </div>
+        <DialogFooter>
+            <Button onClick={handlePrint}>
+                <Printer className="mr-2 h-4 w-4" />
+                Print
+            </Button>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   );
