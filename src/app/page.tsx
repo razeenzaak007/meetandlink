@@ -72,7 +72,7 @@ export default function HomePage() {
     const worksheet = XLSX.utils.json_to_sheet(dataToExport);
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, 'Attendees');
-    XLSX.writeFile(workbook, 'Sahityotsav_Attendees.xlsx');
+    XLSX.writeFile(workbook, 'Meet_&_Link_Attendees.xlsx');
   };
 
   const isLoading = isUserLoading || (user && !user.isAnonymous && attendeesLoading);
@@ -86,7 +86,7 @@ export default function HomePage() {
                     <Users className="w-6 h-6" />
                 </div>
                 <h1 className="text-xl font-bold tracking-tight md:text-2xl text-foreground">
-                    Sahityotsav Kuwait
+                    Meet & Link
                 </h1>
             </div>
           </header>
@@ -118,7 +118,7 @@ export default function HomePage() {
                 <Users className="w-6 h-6" />
             </div>
             <h1 className="text-xl font-bold tracking-tight md:text-2xl text-foreground">
-                Sahityotsav Kuwait
+                Meet & Link
             </h1>
         </div>
         <Button variant="outline" onClick={handleLogout}>

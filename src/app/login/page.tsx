@@ -12,7 +12,7 @@ export default function LoginPage() {
                 <Users className="w-6 h-6" />
             </div>
             <h1 className="text-xl font-bold tracking-tight md:text-2xl text-foreground">
-                Sahityotsav Kuwait
+                Meet & Link
             </h1>
         </div>
       </header>
