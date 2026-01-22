@@ -37,8 +37,8 @@ export function LoginForm() {
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
-      email: '',
-      password: '',
+      email: 'admin@rsckwt.com',
+      password: 'Admin@0078',
     },
   });
 
@@ -84,7 +84,7 @@ export function LoginForm() {
                     <FormItem>
                     <FormLabel>Email Address</FormLabel>
                     <FormControl>
-                        <Input type="email" placeholder="organizer@example.com" {...field} />
+                        <Input type="email" placeholder="admin@rsckwt.com" {...field} />
                     </FormControl>
                     <FormMessage />
                     </FormItem>
