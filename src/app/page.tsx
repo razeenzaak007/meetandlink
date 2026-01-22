@@ -25,9 +25,9 @@ export default function HomePage() {
   }, [auth, user, isUserLoading]);
 
   const attendeesQuery = useMemoFirebase(() => {
-    if (!firestore) return null;
+    if (!firestore || !user) return null;
     return query(collection(firestore as Firestore, 'attendees'), orderBy('registeredAt', 'desc'));
-  }, [firestore]);
+  }, [firestore, user]);
 
   const { data: attendees, loading } = useCollection<Attendee>(attendeesQuery);
 
