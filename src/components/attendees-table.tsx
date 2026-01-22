@@ -107,8 +107,8 @@ export function AttendeesTable({ attendees }: { attendees: Attendee[] }) {
     return sortConfig.direction === 'ascending' ? '▲' : '▼';
   };
   
-  const SortableHeader = ({ sortKey, label }: { sortKey: SortKey, label: string }) => (
-    <TableHead>
+  const SortableHeader = ({ sortKey, label, className }: { sortKey: SortKey, label: string, className?: string }) => (
+    <TableHead className={className}>
       <Button variant="ghost" onClick={() => requestSort(sortKey)} className="px-2">
         {label}
         <span className='ml-2 w-4'>{getSortIndicator(sortKey)}</span>
@@ -137,11 +137,11 @@ export function AttendeesTable({ attendees }: { attendees: Attendee[] }) {
             <TableHeader>
               <TableRow>
                 <SortableHeader sortKey="name" label="Name" />
-                <SortableHeader sortKey="gender" label="Gender" />
-                <SortableHeader sortKey="age" label="Age" />
-                <SortableHeader sortKey="area" label="Area" />
+                <SortableHeader sortKey="gender" label="Gender" className="hidden lg:table-cell" />
+                <SortableHeader sortKey="age" label="Age" className="hidden lg:table-cell" />
+                <SortableHeader sortKey="area" label="Area" className="hidden sm:table-cell" />
                 <TableHead>Contact</TableHead>
-                <SortableHeader sortKey="designation" label="Designation" />
+                <SortableHeader sortKey="designation" label="Designation" className="hidden md:table-cell" />
                 <SortableHeader sortKey="registeredAt" label="Registered" />
               </TableRow>
             </TableHeader>
@@ -150,20 +150,20 @@ export function AttendeesTable({ attendees }: { attendees: Attendee[] }) {
                 sortedAndFilteredAttendees.map((attendee) => (
                   <TableRow key={attendee.id}>
                     <TableCell className="font-medium">{attendee.name}</TableCell>
-                    <TableCell>
+                    <TableCell className="hidden lg:table-cell">
                       <Badge variant={attendee.gender === 'Female' ? 'secondary' : 'outline'}>
                         {attendee.gender}
                       </Badge>
                     </TableCell>
-                    <TableCell>{attendee.age}</TableCell>
-                    <TableCell>{attendee.area}</TableCell>
+                    <TableCell className="hidden lg:table-cell">{attendee.age}</TableCell>
+                    <TableCell className="hidden sm:table-cell">{attendee.area}</TableCell>
                     <TableCell>
                       <div className="flex flex-col">
-                        <span className="text-sm">{attendee.email}</span>
+                        <span className="text-sm break-all">{attendee.email}</span>
                         <span className="text-xs text-muted-foreground">{attendee.phone}</span>
                       </div>
                     </TableCell>
-                    <TableCell>{attendee.designation}</TableCell>
+                    <TableCell className="hidden md:table-cell">{attendee.designation}</TableCell>
                     <TableCell>
                       <FormattedDate date={attendee.registeredAt} />
                     </TableCell>
