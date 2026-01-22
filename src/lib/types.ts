@@ -1,0 +1,11 @@
+export type Attendee = {
+  id: string;
+  name: string;
+  gender: 'Male' | 'Female' | 'Other';
+  age: number;
+  area: string;
+  email: string;
+  phone: string;
+  designation: string;
+  registeredAt: Date;
+};
