@@ -30,7 +30,7 @@ export default function RegisterPage() {
                 <Users className="w-6 h-6" />
             </div>
             <h1 className="text-xl font-bold tracking-tight md:text-2xl text-foreground">
-                Kuwait Event Check-in
+                Sahityotsav Kuwait
             </h1>
         </div>
       </header>

@@ -36,13 +36,13 @@ export default function HomePage() {
   if (isUserLoading || !user || user.isAnonymous) {
     return (
         <div className="flex flex-col min-h-screen bg-background">
-          <header className="sticky top-0 z-10 flex items-center h-16 px-4 border-b bg-background/95 backdrop-blur-sm sm:px-6">
+          <header className="sticky top-0 z-10 flex items-center justify-center h-16 px-4 border-b bg-background/95 backdrop-blur-sm sm:px-6">
             <div className="flex items-center gap-3">
                 <div className="p-2 rounded-full bg-primary/10 text-primary">
                     <Users className="w-6 h-6" />
                 </div>
                 <h1 className="text-xl font-bold tracking-tight md:text-2xl text-foreground">
-                    Kuwait Event Check-in
+                    Sahityotsav Kuwait
                 </h1>
             </div>
           </header>
@@ -68,13 +68,13 @@ export default function HomePage() {
 
   return (
     <div className="flex flex-col min-h-screen bg-background">
-      <header className="sticky top-0 z-10 flex items-center h-16 px-4 border-b bg-background/95 backdrop-blur-sm sm:px-6">
+      <header className="sticky top-0 z-10 flex items-center justify-center h-16 px-4 border-b bg-background/95 backdrop-blur-sm sm:px-6">
         <div className="flex items-center gap-3">
             <div className="p-2 rounded-full bg-primary/10 text-primary">
                 <Users className="w-6 h-6" />
             </div>
             <h1 className="text-xl font-bold tracking-tight md:text-2xl text-foreground">
-                Kuwait Event Check-in
+                Sahityotsav Kuwait
             </h1>
         </div>
       </header>

@@ -5,7 +5,7 @@ import { FirebaseClientProvider } from '@/firebase/client-provider';
 import { FirebaseErrorListener } from '@/components/FirebaseErrorListener';
 
 export const metadata: Metadata = {
-  title: 'Kuwait Event Check-in',
+  title: 'Sahityotsav Kuwait',
   description: 'App for event attendee registration and management.',
 };
 
