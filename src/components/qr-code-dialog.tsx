@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import QRCode from 'qrcode.react';
+import { QRCodeCanvas } from 'qrcode.react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -39,7 +39,7 @@ export function QrCodeDialog() {
         </DialogHeader>
         <div className="flex items-center justify-center p-4 bg-white rounded-lg">
           {registrationUrl ? (
-            <QRCode
+            <QRCodeCanvas
               value={registrationUrl}
               size={256}
               style={{ height: 'auto', maxWidth: '100%', width: '100%' }}
