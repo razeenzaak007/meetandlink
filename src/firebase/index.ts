@@ -1,3 +1,5 @@
+'use client';
+
 import { initializeApp, getApps, getApp, type FirebaseApp } from 'firebase/app';
 import { getAuth, type Auth } from 'firebase/auth';
 import { getFirestore, type Firestore } from 'firebase/firestore';
@@ -16,14 +18,18 @@ let firestore: Firestore;
 
 function initializeFirebase() {
   if (typeof window !== 'undefined') {
-    if (!getApps().length) {
-      firebaseApp = initializeApp(firebaseConfig);
-      auth = getAuth(firebaseApp);
-      firestore = getFirestore(firebaseApp);
-    } else {
-      firebaseApp = getApp();
-      auth = getAuth(firebaseApp);
-      firestore = getFirestore(firebaseApp);
+    // Only initialize Firebase if the config is populated.
+    // This prevents a crash if the environment variables are not set.
+    if (firebaseConfig.projectId) {
+      if (getApps().length === 0) {
+        firebaseApp = initializeApp(firebaseConfig);
+        auth = getAuth(firebaseApp);
+        firestore = getFirestore(firebaseApp);
+      } else {
+        firebaseApp = getApp();
+        auth = getAuth(firebaseApp);
+        firestore = getFirestore(firebaseApp);
+      }
     }
   }
   return { firebaseApp, auth, firestore };
