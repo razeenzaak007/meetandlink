@@ -19,13 +19,13 @@ export default function HomePage() {
   const router = useRouter();
 
   useEffect(() => {
-    if (!isUserLoading && !user) {
+    if (!isUserLoading && (!user || user.isAnonymous)) {
       router.replace('/login');
     }
   }, [user, isUserLoading, router]);
 
   const attendeesQuery = useMemoFirebase(() => {
-    if (!firestore || !user) return null;
+    if (!firestore || !user || user.isAnonymous) return null;
     return query(collection(firestore as Firestore, 'attendees'), orderBy('registeredAt', 'desc'));
   }, [firestore, user]);
 
@@ -33,7 +33,7 @@ export default function HomePage() {
   
   const isLoading = isUserLoading || attendeesLoading;
 
-  if (isUserLoading || !user) {
+  if (isUserLoading || !user || user.isAnonymous) {
     return (
         <div className="flex flex-col min-h-screen bg-background">
           <header className="sticky top-0 z-10 flex items-center h-16 px-4 border-b bg-background/95 backdrop-blur-sm sm:px-6">

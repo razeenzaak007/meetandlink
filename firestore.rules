@@ -2,27 +2,24 @@
  * This ruleset is designed for the Kuwait Event Check-in application.
  *
  * Core Philosophy:
- * The security model assumes that event organizers or staff are the primary users
- * of the application. Therefore, it grants read access (viewing and listing attendees)
- * to any authenticated user, including those signed in anonymously (e.g., at a kiosk).
- * Write operations are restricted to the user who created the record.
+ * The security model distinguishes between two types of users:
+ * 1. Organizers: Authenticated with email/password, who can view all attendee data.
+ * 2. Attendees (Registering): Authenticated anonymously (e.g., via QR code scan), who can only create their own registration.
  *
  * Data Structure:
  * The data is organized in a single top-level collection, `/attendees`, which is
- * optimal for querying and displaying a list of all event participants.
+ * optimal for querying and displaying a list of all event participants for organizers.
  *
  * Key Security Decisions:
- * - Read Access: Any authenticated user (`request.auth != null`) can read attendee
- *   data. This is suitable for internal event staff but prevents public, unauthenticated access.
- * - Write Access: A user can only create an attendee record if the record's `userId`
- *   matches their own authentication UID. This ensures users can only add records on
- *   their own behalf.
+ * - Read Access: Restricted to non-anonymous, authenticated users (organizers).
+ *   This prevents attendees from accessing the full list.
+ * - Write Access (Create): Any authenticated user (including anonymous) can create an
+ *   attendee record, but only if the record's `userId` matches their own authentication UID.
+ *   This ensures attendees can only register themselves.
  *
  * Denormalization for Authorization:
- * This ruleset does not currently require denormalization as there are no complex
- * relationships. If roles (e.g., 'admin', 'staff') were introduced, we would
- * denormalize that role information into a user's custom claims or a dedicated user
- * profile document to make authorization checks efficient.
+ * This ruleset uses the `request.auth.token.firebase.sign_in_provider` to distinguish
+ * between user types, avoiding the need for role-based custom claims for this simple use case.
  *
  * Structural Segregation:
  * The current structure uses a single collection, which is appropriate as there is
@@ -40,22 +37,29 @@ service cloud.firestore {
     function isSignedIn() {
       return request.auth != null;
     }
+    
+    /**
+     * Checks if a user is an authenticated organizer (i.e., not an anonymous user).
+     */
+    function isOrganizer() {
+      return isSignedIn() && request.auth.token.firebase.sign_in_provider != 'anonymous';
+    }
 
     /**
      * @description
-     *   Manages attendee records for an event. Allows authenticated users (e.g., event staff)
-     *   to view the list of attendees. Write access is restricted to the record creator.
+     *   Manages attendee records. Allows organizers to read data and anyone to register.
      * @path /attendees/{attendeeId}
-     * @allow (get) An authenticated event organizer can read an individual attendee's record.
-     * @allow (create) An authenticated user can create a new attendee record for themselves.
-     * @principle Restricts reads to authenticated users and safely enables writes with an ownership validation rule.
+     * @allow (get, list) An authenticated organizer can read attendee records.
+     * @allow (create) An authenticated user (including anonymous) can create a new attendee record for themselves.
+     * @principle Restricts reads to organizers and safely enables writes with an ownership validation rule.
      */
     match /attendees/{attendeeId} {
-      // Authenticated users (staff) can view attendee lists and individual records.
-      allow get: if isSignedIn();
-      allow list: if isSignedIn();
+      // Only non-anonymous, authenticated organizers can read attendee data.
+      allow get: if isOrganizer();
+      allow list: if isOrganizer();
       
       // A user can create a record if they are signed in and the new record's userId matches their auth uid.
+      // This allows anonymous users from the QR code to register.
       allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
       
       // Update and delete are disallowed for now to prevent data modification after registration.
