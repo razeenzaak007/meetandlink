@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { useFormState } from 'react-dom';
+import { useFormState, useFormStatus } from 'react-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -35,6 +35,22 @@ const initialState: AttendeeFormState = {
 };
 
 type AttendeeFormValues = z.infer<typeof attendeeSchema>;
+
+function SubmitButton({
+    submittingText,
+    text,
+  }: {
+    submittingText: string;
+    text: string;
+  }) {
+    const { pending } = useFormStatus();
+  
+    return (
+      <Button type="submit" disabled={pending}>
+        {pending ? submittingText : text}
+      </Button>
+    );
+  }
 
 export function AttendeeRegistrationForm({
     onSuccess,
@@ -120,7 +136,7 @@ export function AttendeeRegistrationForm({
             render={({ field }) => (
                 <FormItem>
                 <FormLabel>Gender</FormLabel>
-                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                <Select onValueChange={field.onChange} value={field.value ?? ''}>
                     <FormControl>
                     <SelectTrigger>
                         <SelectValue placeholder="Select a gender" />
@@ -143,7 +159,7 @@ export function AttendeeRegistrationForm({
                 <FormItem>
                 <FormLabel>Age</FormLabel>
                 <FormControl>
-                    <Input type="number" placeholder="Enter age" {...field} />
+                    <Input type="number" placeholder="Enter age" {...field} value={field.value ?? ''} />
                 </FormControl>
                 <FormMessage />
                 </FormItem>
@@ -181,7 +197,7 @@ export function AttendeeRegistrationForm({
             render={({ field }) => (
                 <FormItem className="sm:col-span-2">
                 <FormLabel>Area in Kuwait</FormLabel>
-                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                <Select onValueChange={field.onChange} value={field.value ?? ''}>
                     <FormControl>
                     <SelectTrigger>
                         <SelectValue placeholder="Select an area" />
@@ -202,9 +218,7 @@ export function AttendeeRegistrationForm({
             {showCancelButton && onCancel && (
                 <Button type="button" variant="outline" onClick={onCancel}>Cancel</Button>
             )}
-            <Button type="submit" disabled={form.formState.isSubmitting}>
-                {form.formState.isSubmitting ? submittingButtonText : submitButtonText}
-            </Button>
+            <SubmitButton text={submitButtonText} submittingText={submittingButtonText} />
         </div>
       </form>
     </Form>
